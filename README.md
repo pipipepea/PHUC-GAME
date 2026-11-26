@@ -1,49 +1,34 @@
-# 🚀 NEON JUMPER
+# ✨ NEON JUMPER 3D — WEBGL PBR PARKOUR EDITION
 
-**Neon Jumper** là một tựa game platformer vô tận (endless jumper) mang đậm phong cách Cyberpunk và Neon. Trò chơi không chỉ thử thách phản xạ của bạn mà còn mang đến những cơ chế điều khiển đột phá nhờ tận dụng tối đa các cảm biến phần cứng trên thiết bị.
-
----
-
-## ✨ Tính Năng Nổi Bật
-
-- **Đồ họa Neon & Hiệu ứng ấn tượng:** Trải nghiệm thị giác mượt mà với dải đuôi sáng (trail) uyển chuyển và cơ chế "tiến hóa" đổi màu nhân vật theo điểm số.
-- **Multiplayer P2P (Chơi cùng bạn bè):** Tích hợp thư viện `PeerJS` cho phép tạo phòng và kết nối chơi đôi thời gian thực vô cùng nhanh chóng mà không cần máy chủ trung gian.
-- **Tương tác phần cứng (Hardware API):** 
-  - Hỗ trợ **Cảm biến nghiêng (Gyroscope)** trên điện thoại để điều khiển.
-  - Hỗ trợ **Microphone**: Nhặt vật phẩm và "thổi" vào mic để giúp nhân vật bay lên.
-- **Độ khó động:** Khoảng cách các bệ đỡ thay đổi liên tục dựa trên điểm số hiện tại của người chơi.
-- **Bảng Xếp Hạng (Leaderboard):** Tích hợp Google Sheets API để lưu và vinh danh TOP 10 người chơi có điểm số cao nhất.
+**Neon Jumper 3D** là tựa game **nhào lộn & parkour không gian 3 chiều thực (Three.js WebGL PBR)** với góc nhìn camera chéo 3/4 chân thực, đổ bóng thời gian thực, vật liệu phản chiếu kim loại/kính và 4 khu vực parkour đô thị.
 
 ---
 
-## 🎮 Cách Điều Khiển
+## 🌆 4 Khu Vực Parkour 3D (Real-Time PBR)
 
-Tựa game hỗ trợ đa nền tảng (PC & Mobile) với các phương thức điều khiển linh hoạt:
-
-* **Trên PC:** Di chuyển **Chuột** sang trái/phải để điều hướng nhân vật.
-* **Trên Mobile/Tablet:** **Chạm và vuốt** ngón tay trên màn hình sang trái/phải.
-* **Chế độ Cảm Biến Lắc (Gyroscope):** Nhấn vào biểu tượng 📱 ở góc phải màn hình, sau đó **Nghiêng điện thoại** sang trái/phải để nhân vật di chuyển theo. *(Mẹo: Chơi bằng cảm biến lắc sẽ được nhân đôi điểm số!)*
-* **Chế độ Thổi Mic:** Khi nhặt đủ 3 vật phẩm 🎤, hãy **thổi mạnh vào Micro** của thiết bị để kích hoạt lực đẩy phản lực.
+1. **🏙️ Stage 1 — Skyline Towers:** Leo ban công, dàn quạt điều hòa quay & giàn giáo giữa các tòa nhà chọc trời có cửa sổ sáng đèn.
+2. **🚗 Stage 2 — Highway Overpass:** Nhảy chuyền qua các chiếc ô tô 3D (khung xe, kính lái bóng, 4 bánh, đèn pha/đèn hậu) trên cầu vượt.
+3. **🚢 Stage 3 — Cargo Port & Rail:** Nhảy giữa các thùng container thép dập gân (`40FT`) với khóa góc kim loại bên dưới cần cẩu cảng biển.
+4. **🤸 Stage 4 — Cyber Parkour:** Đấu trường parkour kiến trúc bê tông trắng/đỏ/cyan ban đêm.
 
 ---
 
-## 🎁 Hệ Thống Vật Phẩm (Power-ups)
+## 🌌 Chiều Sâu 3D Trực Quan & Đa Phong Cách
 
-Trong quá trình leo cao, bạn sẽ bắt gặp các bệ đỡ chứa vật phẩm đặc biệt:
-
-- 🚀 **Tên lửa:** Nhặt đủ 6 cái để bay vút lên cao không giới hạn trong một khoảng thời gian.
-- ⚔️ **Cuồng sát:** Dải đuôi của bạn sẽ chuyển đỏ. Trong chế độ Multiplayer, nếu đồng đội chạm vào đuôi của bạn, họ sẽ "bay màu"!
-- 💖 **Trái tim:** Tích lũy để thêm mạng (tối đa 4 mạng). Nếu đang chơi 2 người và đồng đội đã chết, nhặt tim sẽ hồi sinh đồng đội ngay lập tức.
-- ❄️ **Đóng băng:** Làm chậm tốc độ di chuyển của các bệ đỡ.
-- 🕸️ **Người nhện:** Bắn tơ kéo bạn lên các bệ đỡ cao hơn một cách an toàn.
-- ⚡ **Thu nhỏ (Xanh dương):** Giảm kích thước nhân vật giúp né tránh dễ hơn và tăng sức nhảy.
+- **Góc Camera 3/4 3D + Nút Đổi Góc Nhìn (`🎥` / `C`):** Chuyển đổi tức thì giữa góc nhìn chéo **3/4 Dynamic 3D** và **Cao Toàn Cảnh 3D**, đi kèm **bóng đổ mềm** trên bệ và **3 thanh ray màu** (`GẦN • GIỮA • SÂU`) ở hai bên tường.
+- **Tia sáng hạ cánh & Viền phát sáng:** Bệ cùng làn đáp phát sáng viền trắng rõ nét; tia sáng chiếu thẳng từ chân nhân vật xuống vòng tròn mục tiêu trên bệ.
+- **🌌 Nhảy Chiều Sâu 3D (`W`/`S`, `↑`/`↓`, nút `▲ SÂU` / `▼ GẦN`):** Nhảy tiến lùi giữa 3 làn chiều sâu `GẦN • GIỮA • SÂU`.
+- **🌀 Corkscrew Air-Dash (`Space`/`Shift`/Nhấn đúp/Nút `🌀 DASH`):** Xoay người lướt ngang kèm vòng sáng.
+- **⚡ Wall-Flip & 💥 Meteor Slam (`E`/`Q`/Nút `💥 SLAM`):** Đạp tường bật chéo hoặc dậm thiên thạch tạo sóng chấn động.
 
 ---
 
-## 🛠️ Cài đặt & Khởi chạy (Dành cho Developer)
+## 🛠️ Khởi Chạy
 
-Dự án được xây dựng hoàn toàn bằng HTML5, CSS3 và Vanilla JavaScript, áp dụng cơ chế Fixed Time Step cho vật lý game. Không cần cài đặt thư viện phức tạp.
+```bash
+git clone https://github.com/pipipepea/PHUC-GAME.git
+cd PHUC-GAME
+python -m http.server 8000
+```
 
-1. Clone repository này về máy:
-   ```bash
-   git clone [https://github.com/pipipepea/PHUC-GAME.git](https://github.com/pipipepea/PHUC-GAME.git)
+Mở trình duyệt tại `http://localhost:8000`.

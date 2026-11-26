@@ -1,237 +1,289 @@
-function drawEntityRaw(ctx, x, y, w, h, angle, vy, colorStr, isFriend = false, currentEmoji = "😎") {
-    ctx.save(); 
-    ctx.translate(x, y); 
-    ctx.rotate(angle); 
-
-    ctx.shadowBlur = 25;
-    ctx.shadowColor = colorStr;
-
-    ctx.fillStyle = '#1f2833';
-    ctx.strokeStyle = colorStr;
-    ctx.lineWidth = 2;
-    
-    ctx.beginPath();
-    ctx.moveTo(-w/2 + 6, -h/2);
-    ctx.lineTo(w/2 - 6, -h/2);
-    ctx.lineTo(w/2, h/2 - 6);
-    ctx.lineTo(w/2 - 6, h/2);
-    ctx.lineTo(-w/2 + 6, h/2);
-    ctx.lineTo(-w/2, h/2 - 6);
-    ctx.closePath();
-    ctx.fill();
-    ctx.stroke();
-
-    let corePulse = (Math.sin(Date.now() / 200) + 1) / 2;
-    ctx.shadowBlur = 10 * corePulse;
-    ctx.shadowColor = '#ff007f';
-    ctx.fillStyle = '#ff007f';
-    ctx.beginPath();
-    ctx.arc(0, 0, 5, 0, Math.PI * 2);
-    ctx.fill();
-
-    ctx.fillStyle = '#ffffff';
-    ctx.beginPath();
-    ctx.arc(0, 0, 1.5, 0, Math.PI * 2);
-    ctx.fill();
-
-    ctx.shadowBlur = 0;
-    ctx.strokeStyle = '#45a29e';
-    ctx.lineWidth = 1.5;
-    ctx.beginPath();
-    ctx.moveTo(-10, -12); ctx.lineTo(10, -12);
-    ctx.moveTo(-12, -2); ctx.lineTo(12, -2);
-    ctx.stroke();
-
-    let timeVal = Date.now() / 150;
-    let leftArmY = isFriend ? Math.sin(timeVal) * 6 : Math.min(10, Math.max(-10, -vy * 1.2)) + Math.sin(timeVal) * 4;
-    let rightArmY = isFriend ? Math.sin(timeVal + Math.PI) * 6 : Math.min(10, Math.max(-10, -vy * 1.2)) + Math.sin(timeVal + Math.PI) * 4;
-
-    ctx.shadowBlur = 15;
-    ctx.shadowColor = '#ff007f';
-    
-    ctx.fillStyle = '#ff007f';
-    ctx.fillRect(-w/2 - 10, leftArmY - 6, 8, 14);
-    ctx.fillStyle = colorStr;
-    ctx.fillRect(-w/2 - 8, leftArmY + 8, 4, 6);
-
-    ctx.fillStyle = '#ff007f';
-    ctx.fillRect(w/2 + 2, rightArmY - 6, 8, 14);
-    ctx.fillStyle = colorStr;
-    ctx.fillRect(w/2 + 4, rightArmY + 8, 4, 6);
-
-    ctx.shadowBlur = 12;
-    ctx.shadowColor = colorStr;
-    ctx.fillStyle = colorStr;
-    ctx.fillRect(-8, -h/2 - 6, 16, 6);
-
-    ctx.save();
-    ctx.shadowBlur = 20;
-    ctx.shadowColor = '#ffff00';
-    ctx.font = "20px Arial";
-    ctx.textAlign = "center";
-    ctx.textBaseline = "middle";
-    ctx.fillText(currentEmoji || "😎", 0, -h/2 - 18);
-    ctx.restore();
-
-    ctx.restore();
+function getPlayerColor(stage, acrobatId = 'neo') {
+    const spec = getAcrobatSpec(acrobatId);
+    if (stage <= 0) return spec.primary;
+    if (stage === 1) return '#38ef7d';
+    if (stage === 2) return '#fee440';
+    return `hsl(${Math.floor(Date.now() / 12) % 360}, 100%, 60%)`;
 }
 
-function getPlayerColor(stage) { 
-    if (stage <= 0) return '#66fcf1'; 
-    if (stage === 1) return '#00ff00'; 
-    if (stage === 2) return '#fee440'; 
-    return `hsl(${Date.now() % 360}, 100%, 50%)`; 
-}
-
-function drawEntity(entity, isOpponent = false) {
-    if (entity.isDead) {
-        ctx.font = "30px Arial"; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.shadowBlur = 15; ctx.shadowColor = '#fff'; ctx.fillText("💀", entity.x + 15, entity.y + 15); ctx.shadowBlur = 0; 
-        let floatOffset = Math.sin(Date.now() / 150) * 5; ctx.font = "bold 14px 'Orbitron', Courier New"; ctx.fillStyle = "#ff9f1c"; ctx.fillText("ê cứu tui", entity.x + 15, entity.y - 15 + floatOffset);
-        return;
-    }
-    let colorMain = isOpponent ? '#ff9f1c' : getPlayerColor(entity.colorStage);
-    let emojiToDraw = isOpponent ? (entity.currentEmoji || "🤖") : (entity.currentEmoji || "😎");
-    
-    drawEntityRaw(ctx, entity.x + 15, entity.y + (entity.h || 30) / 2, 30, entity.h || 30, entity.angle, entity.vy, colorMain, false, emojiToDraw);
-    if (entity.berserkTimer > 0) { ctx.save(); ctx.font = "16px Arial"; ctx.textAlign = "center"; ctx.fillText("⚔️", entity.x + 15, entity.y - 15); ctx.restore(); }
+function updateBlendedTheme() {
+    const target = STAGES[currentStageIndex] || STAGES[0];
+    currentTheme.skyTop = lerpColor(currentTheme.skyTop.startsWith('#') ? currentTheme.skyTop : target.skyTop, target.skyTop, 0.06);
+    currentTheme.skyMid = lerpColor(currentTheme.skyMid.startsWith('#') ? currentTheme.skyMid : target.skyMid, target.skyMid, 0.06);
+    currentTheme.skyBottom = lerpColor(currentTheme.skyBottom.startsWith('#') ? currentTheme.skyBottom : target.skyBottom, target.skyBottom, 0.06);
+    currentTheme.topColor = target.topColor;
+    currentTheme.frontColor = target.frontColor;
+    currentTheme.sideColor = target.sideColor;
+    currentTheme.accentColor = target.accentColor;
+    currentTheme.gridColor = target.gridColor;
+    currentTheme.mountainFar = target.mountainFar;
+    currentTheme.mountainNear = target.mountainNear;
+    currentTheme.sunTop = target.sunTop;
+    currentTheme.sunBottom = target.sunBottom;
+    currentTheme.theme = target.theme;
 }
 
 function drawRadar() {
-    if (opponentData && !opponentData.isDead) {
-        let oppScreenX = oppRender.x + 15; let oppScreenY = oppRender.y + 15;
-        if (oppScreenY < 0 || oppScreenY > canvas.height) {
-            ctx.save(); ctx.fillStyle = '#ff9f1c'; ctx.shadowBlur = 15; ctx.shadowColor = '#ff9f1c'; ctx.beginPath();
-            let nameDisplay = opponentData.name || "ĐỒNG ĐỘI";
-            if (oppScreenY < 0) { ctx.moveTo(oppScreenX, 20); ctx.lineTo(oppScreenX - 12, 40); ctx.lineTo(oppScreenX + 12, 40); ctx.fill(); ctx.font = "bold 12px 'Orbitron', Courier New"; ctx.textAlign = "center"; ctx.fillText(nameDisplay, oppScreenX, 55); } 
-            else { ctx.moveTo(oppScreenX, canvas.height - 20); ctx.lineTo(oppScreenX - 12, canvas.height - 40); ctx.lineTo(oppScreenX + 12, canvas.height - 40); ctx.fill(); ctx.font = "bold 12px 'Orbitron', Courier New"; ctx.textAlign = "center"; ctx.fillText(nameDisplay, oppScreenX, canvas.height - 55); }
+    if (!opponentData || opponentData.isDead) return;
+    const pr = project3D(oppRender.x + oppRender.w / 2, oppRender.y + oppRender.h / 2, oppRender.z || 0);
+    const s = viewport.scale;
+    const oppScreenX = clamp(pr.x, 30 * s, viewport.viewW - 30 * s);
+
+    if (pr.y < 10 || pr.y > viewport.viewH - 10) {
+        ctx.save();
+        ctx.fillStyle = '#ff9f1c';
+        ctx.font = `bold ${Math.max(10, Math.round(11 * s))}px 'Chakra Petch', sans-serif`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        const nameDisplay = String(opponentData.name || "ĐỒNG ĐỘI").slice(0, 12);
+
+        ctx.beginPath();
+        if (pr.y < 10) {
+            ctx.moveTo(oppScreenX, 16);
+            ctx.lineTo(oppScreenX - 10 * s, 32);
+            ctx.lineTo(oppScreenX + 10 * s, 32);
+            ctx.fill();
+            ctx.fillText(nameDisplay, oppScreenX, 44);
+        } else {
+            ctx.moveTo(oppScreenX, viewport.viewH - 16);
+            ctx.lineTo(oppScreenX - 10 * s, viewport.viewH - 32);
+            ctx.lineTo(oppScreenX + 10 * s, viewport.viewH - 32);
+            ctx.fill();
+            ctx.fillText(nameDisplay, oppScreenX, viewport.viewH - 44);
+        }
+        ctx.restore();
+    }
+}
+
+function drawSpeedLines() {
+    if (!player || player.isDead) return;
+    if (!player.rocketFlying && player.vy > -13.5 && micLevel < 0.45 && player.dashTimer <= 0) return;
+
+    ctx.save();
+    const vw = viewport.viewW;
+    const vh = viewport.viewH;
+    ctx.strokeStyle = player.rocketFlying ? 'rgba(255, 180, 0, 0.25)' : 'rgba(0, 245, 212, 0.22)';
+    ctx.lineWidth = 2;
+
+    for (let i = 0; i < 8; i++) {
+        const sideX = i % 2 === 0
+            ? (18 + i * 16)
+            : (vw - 18 - i * 16);
+        const y0 = ((Date.now() * 0.9 + i * 130) % (vh + 120)) - 100;
+        ctx.beginPath();
+        ctx.moveTo(sideX, y0);
+        ctx.lineTo(sideX, y0 + 55);
+        ctx.stroke();
+    }
+    ctx.restore();
+}
+
+function drawPlatformOverlays() {
+    const activeTop = cameraY - 120;
+    const activeBottom = cameraY + WORLD_H + 80;
+
+    for (let i = 0; i < platforms.length; i++) {
+        const p = platforms[i];
+        if (p.broken || p.y > activeBottom || p.y < activeTop) continue;
+
+        const canLandNow = !player || Math.abs(player.z - p.z) <= p.zDepth + 16;
+        const pr = project3D(p.x + p.w * 0.5, p.y + (p.recoilY || 0) - 18, p.z);
+        const s = pr.s;
+
+        // Clean directional depth tag only on nearby off-lane platforms
+        if (!canLandNow && player && Math.abs(p.y - player.y) < 340) {
+            const arrowLabel = p.z > player.z ? '▲ SÂU' : '▼ GẦN';
+            const arrowColor = p.z > player.z ? '#c77dff' : '#ff5e7e';
+            ctx.save();
+            ctx.globalAlpha = 0.9;
+            ctx.fillStyle = 'rgba(10, 8, 22, 0.82)';
+            ctx.fillRect(pr.x - 21 * s, pr.y + 8 * s, 42 * s, 13 * s);
+            ctx.fillStyle = arrowColor;
+            ctx.font = `bold ${Math.max(8, Math.round(9 * s))}px 'Orbitron', sans-serif`;
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(arrowLabel, pr.x, pr.y + 14.5 * s);
+            ctx.restore();
+        }
+
+        // Crisp Power-up Icon floating above 3D orb
+        let icon = null;
+        if (p.hasMic) icon = "🎤";
+        else if (p.hasRocket) icon = "🚀";
+        else if (p.hasSword) icon = "⚔️";
+        else if (p.hasRevive) icon = "💖";
+        else if (p.hasSnow) icon = "❄️";
+        else if (p.hasWeb) icon = "🕸️";
+        else if (p.hasShrink) icon = "⚡";
+
+        if (icon) {
+            const bounce = Math.sin(Date.now() / 190 + p.id) * 3 * s;
+            ctx.save();
+            ctx.globalAlpha = canLandNow ? 1 : 0.65;
+            ctx.font = `${Math.round(18 * s)}px Arial`;
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(icon, pr.x, pr.y - 12 * s + bounce);
             ctx.restore();
         }
     }
 }
 
-function drawTrailFor(points, colorStage, berserkTimer, isOpponent = false) {
-    if (!points || points.length < 2) return;
-    ctx.save();
-    let baseColor = isOpponent ? '#ff9f1c' : getPlayerColor(colorStage);
-    let finalColor = berserkTimer > 0 && Math.floor(Date.now() / 100) % 2 === 0 ? '#e74c3c' : baseColor;
+function draw2DFallback() {
+    const st = STAGES[currentStageIndex] || STAGES[0];
+    const grad = ctx.createLinearGradient(0, 0, 0, viewport.viewH);
+    grad.addColorStop(0, st.skyTop);
+    grad.addColorStop(1, st.skyBottom);
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, viewport.viewW, viewport.viewH);
 
-    for (let i = 0; i < points.length - 1; i++) {
-        let p1 = points[i], p2 = points[i + 1], progress = i / points.length; 
-        let wave = Math.sin(Date.now() / 100 + i * 0.4) * (2 * (1 - progress));
-        ctx.beginPath(); ctx.moveTo(p1.x + wave, p1.y); ctx.lineTo(p2.x + wave, p2.y);
-        ctx.lineWidth = Math.max(0.5, (1 - progress) * 7); ctx.strokeStyle = finalColor;
-        ctx.globalAlpha = Math.max(0.03, 1 - progress); ctx.shadowBlur = 15 * (1 - progress);
-        ctx.shadowColor = finalColor; ctx.lineCap = 'round'; ctx.stroke();
+    for (let i = 0; i < platforms.length; i++) {
+        const p = platforms[i];
+        if (p.broken || p.y > cameraY + WORLD_H + 60 || p.y < cameraY - 80) continue;
+        const pr = project3D(p.x + p.w * 0.5, p.y, p.z);
+        const sw = p.w * pr.s;
+        const sh = p.h * pr.s;
+        ctx.fillStyle = p.visited ? '#475569' : st.topColor;
+        ctx.fillRect(pr.x - sw * 0.5, pr.y, sw, sh);
     }
-    ctx.restore();
+
+    if (player && !player.isDead) {
+        const pp = project3D(player.x + player.w * 0.5, player.y + player.h * 0.5, player.z);
+        ctx.fillStyle = getPlayerColor(player.colorStage, player.acrobatId);
+        ctx.fillRect(pp.x - 14 * pp.s, pp.y - 18 * pp.s, 28 * pp.s, 36 * pp.s);
+    }
 }
 
 function draw() {
-    ctx.fillStyle = '#0b0c10'; ctx.fillRect(0, 0, canvas.width, canvas.height);
-    if (slowTime > 0) { ctx.fillStyle = "rgba(0, 200, 255, 0.08)"; ctx.fillRect(0, 0, canvas.width, canvas.height); }
-    if (micTimeRemaining > 0) { ctx.fillStyle = "rgba(255, 0, 85, 0.1)"; ctx.fillRect(0, 0, canvas.width, canvas.height); } 
+    updateBlendedTheme();
+    ctx.setTransform(viewport.dpr, 0, 0, viewport.dpr, 0, 0);
+    ctx.clearRect(0, 0, viewport.viewW, viewport.viewH);
 
-    if (!player.isDead) drawTrailFor(trailPoints, player.colorStage, player.berserkTimer, false);
-    if (opponentData && !opponentData.isDead && opponentData.trail) {
-        let adjustedOppTrail = opponentData.trail.map(pt => ({ x: pt.x, y: pt.y + cameraOffset }));
-        drawTrailFor(adjustedOppTrail, opponentData.colorStage, opponentData.berserkTimer, true);
+    const webglActive = typeof Renderer3D !== 'undefined' && Renderer3D.isReady();
+    if (webglActive) {
+        Renderer3D.renderGame();
+    } else {
+        draw2DFallback();
     }
 
-    for (let p of platforms) {
-        if(p.y > canvas.height + 50 || p.y < -50 || p.broken) continue; 
-        
-        let maxHp = p.dx !== 0 ? 3 : 6; 
-        let healthRatio = Math.max(0.2, p.hp / maxHp); 
-        let baseColor = p.dx !== 0 ? '#f72585' : '#45a29e';
-        
-        if (!p.visited) { 
-            ctx.fillStyle = baseColor; 
-            ctx.shadowBlur = 20 * healthRatio; 
-            ctx.shadowColor = baseColor; 
-        } else { 
-            ctx.fillStyle = '#1f2833'; 
-            ctx.shadowBlur = 0; 
+    if (slowTime > 0) {
+        ctx.fillStyle = "rgba(0, 200, 255, 0.08)";
+        ctx.fillRect(0, 0, viewport.viewW, viewport.viewH);
+    }
+    if (micTimeRemaining > 0) {
+        ctx.fillStyle = "rgba(255, 0, 85, 0.08)";
+        ctx.fillRect(0, 0, viewport.viewW, viewport.viewH);
+    }
+
+    drawSpeedLines();
+    drawPlatformOverlays();
+
+    // Off-lane directional tags for nearby Rings & Supply Pods
+    const activeTop = cameraY - 120;
+    const activeBottom = cameraY + WORLD_H + 80;
+    for (let i = 0; i < npcs.length; i++) {
+        const n = npcs[i];
+        if (n.y >= activeTop && n.y <= activeBottom && typeof drawSingleNPC3D === 'function') {
+            drawSingleNPC3D(n);
         }
-         
-        ctx.globalAlpha = healthRatio; 
-        ctx.fillRect(p.x, p.y, p.w, p.h); 
-        ctx.globalAlpha = 1.0;
-        
-        let bounce = Math.sin(Date.now() / 200) * 5; 
-        ctx.font = "bold 10px 'Orbitron', Courier New"; 
-        ctx.fillStyle = "#0b0c10"; 
-        ctx.fillText(p.hp, p.x + p.w / 2, p.y + 10);
-         
-        ctx.font = "24px Arial";
-        if (p.hasMic) { ctx.shadowBlur = 15; ctx.shadowColor = '#ff0055'; ctx.fillText("🎤", p.x + p.w / 2, p.y - 15 + bounce); }
-        else if (p.hasRocket) { ctx.shadowBlur = 15; ctx.shadowColor = '#ff5500'; ctx.fillText("🚀", p.x + p.w / 2, p.y - 15 + bounce); }
-        else if (p.hasSword) { ctx.shadowBlur = 15; ctx.shadowColor = '#e74c3c'; ctx.fillText("⚔️", p.x + p.w / 2, p.y - 15 + bounce); }
-        else if (p.hasRevive) { ctx.shadowBlur = 15; ctx.shadowColor = '#f72585'; ctx.fillText("💖", p.x + p.w / 2, p.y - 15 + bounce); }
-        else if (p.hasSnow) { ctx.shadowBlur = 15; ctx.shadowColor = '#00f0ff'; ctx.fillText("❄️", p.x + p.w / 2, p.y - 15 + bounce); }
-        else if (p.hasWeb) { ctx.shadowBlur = 15; ctx.shadowColor = '#fff'; ctx.fillText("🕸️", p.x + p.w / 2, p.y - 15 + bounce); }
-        else if (p.hasShrink) { ctx.save(); ctx.translate(p.x + p.w / 2, p.y - 15); ctx.rotate(Date.now() / 150); ctx.fillStyle = '#00f0ff'; ctx.shadowBlur = 15; ctx.shadowColor = '#00f0ff'; ctx.fillRect(-8, -8, 16, 16); ctx.restore(); }
-        ctx.shadowBlur = 0;
     }
 
-    if (player.webTarget) { ctx.beginPath(); ctx.moveTo(player.x + 15, player.y + 15); ctx.lineTo(player.webTarget.x + player.webTarget.w/2, player.webTarget.y + player.webTarget.h/2); ctx.strokeStyle = "#ffffff"; ctx.lineWidth = 3; ctx.shadowBlur = 15; ctx.shadowColor = "#ffffff"; ctx.stroke(); ctx.shadowBlur = 0; }
+    // Web Grapple Cable
+    if (player.webTarget && !player.webTarget.broken) {
+        ctx.save();
+        const p1 = project3D(player.x + player.w / 2, player.y + player.h / 2, player.z);
+        const p2 = project3D(player.webTarget.x + player.webTarget.w / 2, player.webTarget.y + player.webTarget.h / 2, player.webTarget.z);
+        ctx.strokeStyle = '#00f5d4';
+        ctx.lineWidth = Math.max(2, 2.5 * p1.s);
+        ctx.beginPath();
+        ctx.moveTo(p1.x, p1.y);
+        ctx.lineTo(p2.x, p2.y);
+        ctx.stroke();
+        ctx.restore();
+    }
 
-    if (opponentData && opponentData.isDead) drawEntity(oppRender, true);
-    if (player.isDead) drawEntity(player, false);
-    if (opponentData && !opponentData.isDead) drawEntity(oppRender, true);
-    if (!player.isDead) drawEntity(player, false);
+    // Dead teammate marker
+    if (opponentData && opponentData.isDead) {
+        const pr = project3D(oppRender.x + oppRender.w / 2, oppRender.y + oppRender.h / 2, oppRender.z || 0);
+        ctx.save();
+        ctx.font = `${Math.round(26 * pr.s)}px Arial`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText("💀", pr.x, pr.y);
+        ctx.font = `bold ${Math.max(10, Math.round(12 * pr.s))}px 'Chakra Petch', sans-serif`;
+        ctx.fillStyle = "#ff9f1c";
+        ctx.fillText("ê cứu tui", pr.x, pr.y - 24 * pr.s);
+        ctx.restore();
+    }
 
-    particles.forEach(pt => { ctx.globalAlpha = pt.life; ctx.fillStyle = pt.color; ctx.shadowBlur = 15; ctx.shadowColor = pt.color; ctx.beginPath(); ctx.arc(pt.x, pt.y, 4, 0, Math.PI * 2); ctx.fill(); });
-    ctx.globalAlpha = 1.0; ctx.shadowBlur = 0; drawRadar(); 
+    // Floating Trick & Style Popups
+    ctx.save();
+    for (let i = 0; i < floatingTexts.length; i++) {
+        const ft = floatingTexts[i];
+        const pr = project3D(ft.x, ft.y, ft.z || 0);
+        ctx.globalAlpha = clamp(ft.life, 0, 1);
+        ctx.fillStyle = ft.color;
+        ctx.font = `bold ${Math.round(14 * pr.s * (ft.scale || 1))}px 'Orbitron', sans-serif`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(ft.text, pr.x, pr.y);
+    }
+    ctx.restore();
+
+    drawRadar();
 }
+
+const LOBBY_DEMO_PROPS = [
+    { id: 901, x: 52, y: 560, z: -105, zDepth: 56, w: 84, h: 16, type: 'normal', variant: 0, codeLabel: '40FT', hp: 6, maxHp: 6 },
+    { id: 902, x: 168, y: 510, z: 0, zDepth: 110, w: 84, h: 16, type: 'normal', variant: 1, codeLabel: 'TAXI', hp: 6, maxHp: 6 },
+    { id: 903, x: 280, y: 550, z: 105, zDepth: 56, w: 84, h: 16, type: 'boost', variant: 2, codeLabel: 'PT-01', hp: 6, maxHp: 6 }
+];
 
 function lobbyLoop() {
     if (!isLobby) return;
-    ctx.fillStyle = 'rgba(11, 12, 16, 0.4)'; 
-    ctx.fillRect(0, 0, canvas.width, canvas.height);
-     
-    let leftCornerX = 50; 
-    let leftSideY = lobbyPlayer.baseY || 100;
-    let leftSideAngle = 0;
+    lobbyTime += 1;
+    cameraY = 0;
+    camX = Math.sin(lobbyTime * 0.01) * 18;
+    camZ = 0;
+    currentStageIndex = selectedStartStage;
+    updateBlendedTheme();
 
-    const profileBox = document.getElementById('profile-box');
-    if (profileBox) { 
-        const rect = profileBox.getBoundingClientRect(); 
-         
-        lobbyFriend.x = rect.right - 28; 
-        lobbyFriend.y = rect.top - 20; 
-
-        let offsetRight = rect.right - lobbyFriend.x; 
-        leftCornerX = rect.left + offsetRight; 
-        let leftCornerY = rect.top - 20;
-         
-        lobbyPlayer.baseY = rect.top - 20; 
-         
-        let leftBound = rect.left + 20;
-        let rightBound = rect.left + rect.width / 2;
-         
-        if (lobbyPlayer.x > rightBound) lobbyPlayer.dir = -1;
-        if (lobbyPlayer.x < leftBound) lobbyPlayer.dir = 1;
-
-        leftSideY = lobbyPlayer.baseY + Math.sin((Date.now() + 500) / 200) * 6;
-        leftSideAngle = Math.sin(Date.now() / 400) * 0.05;
+    for (let i = 0; i < lobbyRings.length; i++) {
+        lobbyRings[i].rot += 0.04;
     }
 
-    lobbyPlayer.vy += lobbyPlayer.gravity; 
-    lobbyPlayer.y += lobbyPlayer.vy; 
-    lobbyPlayer.x += 1.2 * lobbyPlayer.dir; 
-    lobbyPlayer.angle += 0.05 * lobbyPlayer.dir;
-     
-    if (lobbyPlayer.y > lobbyPlayer.baseY) { 
-        lobbyPlayer.y = lobbyPlayer.baseY; 
-        lobbyPlayer.vy = -lobbyPlayer.jumpPower; 
-        lobbyPlayer.angle = 0; 
-    }
-     
-    lobbyFriend.angle = Math.sin(Date.now() / 300) * 0.1;
+    const demoDeckY = WORLD_H - 145;
+    for (let i = 0; i < lobbyAcrobats.length; i++) {
+        const a = lobbyAcrobats[i];
+        a.vy += 0.24;
+        a.y += a.vy;
+        a.x += a.vx;
+        a.rotX += 0.14;
+        a.rotY += (i === 1 ? 0.12 : 0);
+        a.rotZ = clamp(a.vx * 0.08, -0.25, 0.25);
 
-    drawEntityRaw(ctx, lobbyPlayer.x, lobbyPlayer.y, lobbyPlayer.w, lobbyPlayer.h, lobbyPlayer.angle, lobbyPlayer.vy, '#66fcf1', false, "😎");
-    drawEntityRaw(ctx, lobbyFriend.x, lobbyFriend.y, lobbyFriend.h ? lobbyFriend.w : 30, lobbyFriend.h || 30, lobbyFriend.angle, 0, '#ff9f1c', true, "🤖");
-    drawEntityRaw(ctx, leftCornerX, leftSideY, 30, 60, leftSideAngle, 0, '#00f0ff', true, "🤩");
-     
+        if (a.x < 40) { a.x = 40; a.vx = Math.abs(a.vx); }
+        if (a.x > WORLD_W - 40) { a.x = WORLD_W - 40; a.vx = -Math.abs(a.vx); }
+        if (a.y > demoDeckY) {
+            a.y = demoDeckY;
+            a.vy = -(7.6 + (i % 3) * 1.1);
+            a.rotX = 0;
+        }
+    }
+
+    ctx.setTransform(viewport.dpr, 0, 0, viewport.dpr, 0, 0);
+    ctx.clearRect(0, 0, viewport.viewW, viewport.viewH);
+
+    if (typeof Renderer3D !== 'undefined' && Renderer3D.isReady()) {
+        Renderer3D.renderLobby(LOBBY_DEMO_PROPS);
+    } else {
+        const st = STAGES[selectedStartStage] || STAGES[0];
+        const grad = ctx.createLinearGradient(0, 0, 0, viewport.viewH);
+        grad.addColorStop(0, st.skyTop);
+        grad.addColorStop(1, st.skyBottom);
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, viewport.viewW, viewport.viewH);
+    }
+
     lobbyAnimId = requestAnimationFrame(lobbyLoop);
 }

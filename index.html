@@ -1,96 +1,234 @@
 <!DOCTYPE html>
-<link rel="icon" href="data:,">
 <html lang="vi">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Neon Jumper - By P&T</title>
-    <!-- Nhập Google Font phong cách Neon / Cyberpunk -->
-    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700;900&display=swap" rel="stylesheet">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <link rel="icon" href="data:,">
+    <title>Neon Jumper 3D - By P&amp;T</title>
+    <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=Orbitron:wght@700;900&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/three@0.149.0/build/three.min.js"></script>
     <script src="https://unpkg.com/peerjs@1.5.2/dist/peerjs.min.js"></script>
     <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
     <div id="mp-lobby">
-        <h1>NEON JUMPER</h1>
+        <header class="paddock-header">
+            <div class="paddock-kicker">WEBGL 3D PARKOUR • PBR EDITION</div>
+            <h1>✨ NEON JUMPER 3D</h1>
+        </header>
+
         <div id="lobby-content">
-            <div class="box" id="profile-box">
-                <h3>Hồ Sơ Của Bạn</h3>
-                <input type="text" id="player-name-input" placeholder="NHẬP TÊN CỦA BẠN" maxlength="12">
-                <p style="margin: 0; color: #f72585; font-size: 15px; font-weight: bold; text-shadow: 0 0 10px rgba(247,37,133,0.5); font-family: 'Orbitron', sans-serif;">🏆 Kỷ Lục: <span id="lobby-highscore">0</span></p>
-            </div>
-            <div class="box">
-                <h3>Vào Phòng Bạn Bè</h3>
-                <div class="room-code-container">
-                    <span class="room-label">Mã Của Cậu Chủ:</span>
-                    <div class="code-box">
-                        <span id="my-id-display">ĐANG TẠO...</span>
-                        <div class="action-btns">
-                            <button id="refresh-btn" class="icon-btn-small" title="Lấy Mã Mới">🔄</button>
-                            <button id="copy-btn" class="icon-btn-small" title="Sao chép">📋</button>
-                        </div>
+            <div class="paddock-grid">
+                <!-- Cột 1: Hồ Sơ & Phong Cách Nhào Lộn -->
+                <div class="box" id="profile-box">
+                    <div class="box-header-tag">HỒ SƠ &amp; PHONG CÁCH NHÀO LỘN</div>
+                    <input type="text" id="player-name-input" placeholder="NHẬP TÊN CỦA BẠN" maxlength="12">
+                    <div class="profile-metrics">
+                        <span class="metric-pill metric-high">🏆 Kỷ Lục: <strong id="lobby-highscore">0</strong></span>
+                        <span class="metric-pill metric-combo">🔥 Best Combo: <strong id="lobby-bestcombo">0</strong></span>
+                    </div>
+
+                    <div class="garage-label">CHỌN NHÂN VẬT &amp; PHONG CÁCH</div>
+                    <div class="acrobat-selector">
+                        <button type="button" class="acrobat-card selected" data-acrobat="neo">
+                            <div>
+                                <div class="acrobat-swatch" style="background: linear-gradient(90deg, #00f5d4, #ff9f1c);"></div>
+                                <div class="acrobat-title">PARKOUR NEO</div>
+                                <div class="acrobat-badge">WALL-FLIP &amp; SPIN</div>
+                            </div>
+                            <div class="acrobat-stats">
+                                <div class="stat-row"><span>NHANH</span><div class="stat-track"><div style="width:88%; background:#00f5d4;"></div></div></div>
+                                <div class="stat-row"><span>TRICK</span><div class="stat-track"><div style="width:88%; background:#ff9f1c;"></div></div></div>
+                                <div class="stat-row"><span>NHẢY</span><div class="stat-track"><div style="width:86%; background:#fee440;"></div></div></div>
+                            </div>
+                        </button>
+                        <button type="button" class="acrobat-card" data-acrobat="shinobi">
+                            <div>
+                                <div class="acrobat-swatch" style="background: linear-gradient(90deg, #c77dff, #ff2a85);"></div>
+                                <div class="acrobat-title">AERO SHINOBI</div>
+                                <div class="acrobat-badge">3D SHADOW LEAP</div>
+                            </div>
+                            <div class="acrobat-stats">
+                                <div class="stat-row"><span>NHANH</span><div class="stat-track"><div style="width:96%; background:#c77dff;"></div></div></div>
+                                <div class="stat-row"><span>TRICK</span><div class="stat-track"><div style="width:100%; background:#ff2a85;"></div></div></div>
+                                <div class="stat-row"><span>NHẢY</span><div class="stat-track"><div style="width:84%; background:#00f5d4;"></div></div></div>
+                            </div>
+                        </button>
+                        <button type="button" class="acrobat-card" data-acrobat="bboy">
+                            <div>
+                                <div class="acrobat-swatch" style="background: linear-gradient(90deg, #fee440, #38ef7d);"></div>
+                                <div class="acrobat-title">SKY BREAKER</div>
+                                <div class="acrobat-badge">POWER STUNT</div>
+                            </div>
+                            <div class="acrobat-stats">
+                                <div class="stat-row"><span>NHANH</span><div class="stat-track"><div style="width:84%; background:#fee440;"></div></div></div>
+                                <div class="stat-row"><span>TRICK</span><div class="stat-track"><div style="width:92%; background:#38ef7d;"></div></div></div>
+                                <div class="stat-row"><span>NHẢY</span><div class="stat-track"><div style="width:100%; background:#ff5e7e;"></div></div></div>
+                            </div>
+                        </button>
                     </div>
                 </div>
-                <div style="width: 100%; height: 1px; background: rgba(102, 252, 241, 0.3); margin: 8px 0;"></div>
-                <input type="text" id="peer-id-input" placeholder="NHẬP MÃ BẠN BÈ" maxlength="6">
-                <button id="connect-btn" class="btn-orange">Vào Phòng & Chơi</button>
+
+                <!-- Cột 2: Chọn Khu Vực & Khởi Hành -->
+                <div class="box race-control-box">
+                    <div class="box-header-tag">CHỌN KHU VỰC &amp; KHỞI HÀNH 3D</div>
+                    <div class="world-selector">
+                        <button type="button" class="world-pill selected" data-stage="0">🏙️ TÒA NHÀ</button>
+                        <button type="button" class="world-pill" data-stage="1">🚗 NÓC XE</button>
+                        <button type="button" class="world-pill" data-stage="2">🚢 CẢNG TÀU</button>
+                        <button type="button" class="world-pill" data-stage="3">🤸 PARKOUR</button>
+                    </div>
+
+                    <button id="solo-btn" class="btn-hero">🚀 BẮT ĐẦU NHÀO LỘN (SOLO)</button>
+
+                    <div class="box-divider"></div>
+                    <div class="room-code-container">
+                        <span class="room-label">Chơi Đôi P2P • Mã Phòng Của Bạn:</span>
+                        <div class="code-box">
+                            <span id="my-id-display">ĐANG TẠO...</span>
+                            <div class="action-btns">
+                                <button id="refresh-btn" class="icon-btn-small" title="Lấy Mã Mới">🔄</button>
+                                <button id="copy-btn" class="icon-btn-small" title="Sao chép">📋</button>
+                            </div>
+                        </div>
+                    </div>
+                    <input type="text" id="peer-id-input" placeholder="NHẬP MÃ BẠN BÈ" maxlength="6">
+                    <button id="connect-btn" class="btn-orange">Vào Phòng &amp; Chơi</button>
+
+                    <div class="lobby-actions-row">
+                        <button id="show-lb-btn" class="btn-green">📊 TOP 10</button>
+                        <button id="show-guide-btn" class="btn-cyan">📖 CHIÊU THỨC 3D</button>
+                    </div>
+                </div>
             </div>
-            <button id="solo-btn" class="btn-gray">Chơi 1 Mình</button>
-            <button id="show-lb-btn" class="btn-green">📊 TOP 10</button>
         </div>
-        <div class="footer-credit">Bởi : P&T</div>
+
+        <div class="footer-credit">REAL-TIME WEBGL 3D EDITION • BỞI P&amp;T</div>
     </div>
 
-    <!-- Màn hình đếm ngược 3 2 1 -->
+    <!-- Màn hình đếm ngược Synth 3 2 1 -->
     <div id="countdown-screen">
-        <div id="countdown-text">3</div>
+        <div class="countdown-gantry">
+            <div class="start-lights">
+                <span class="start-light" id="light-1"></span>
+                <span class="start-light" id="light-2"></span>
+                <span class="start-light" id="light-3"></span>
+            </div>
+            <div id="countdown-text">3</div>
+        </div>
     </div>
 
+    <!-- Bảng Xếp Hạng TOP 10 -->
     <div id="leaderboard-modal">
-        <h2>TOP 10</h2>
+        <h2>🏆 TOP 10 CAO THỦ</h2>
         <div id="lb-content">
             <div class="lb-loading">Đang tải dữ liệu...</div>
         </div>
-        <button id="close-lb-btn" style="margin-top: 20px;">Đóng Bảng</button>
+        <button id="close-lb-btn" style="margin-top: 16px;">Đóng Bảng</button>
     </div>
 
+    <!-- Hướng Dẫn 4 Khu Vực & Chiêu Thức 3D -->
+    <div id="guide-modal">
+        <h2>📖 URBAN PARKOUR 3D &amp; NPC</h2>
+        <div class="guide-section">
+            <h3>🌆 4 KHU VỰC PARKOUR 3D</h3>
+            <div class="guide-item"><strong>🏙️ Skyline Towers:</strong> Leo ban công, dàn HVAC &amp; giàn giáo giữa các tòa nhà chọc trời.</div>
+            <div class="guide-item"><strong>🚗 Highway Overpass:</strong> Nhảy chuyền qua các xe ô tô 3D có bánh xe &amp; kính lái trên cầu vượt.</div>
+            <div class="guide-item"><strong>🚢 Cargo Port &amp; Rail:</strong> Nhảy giữa các thùng container thép dập gân &amp; thùng gỗ cảng biển.</div>
+            <div class="guide-item"><strong>🤸 Cyber Parkour:</strong> Đấu trường parkour kiến trúc neon ban đêm.</div>
+        </div>
+        <div class="guide-section">
+            <h3>🌌 KỸ NĂNG CHIỀU SÂU 3D &amp; ĐA PHONG CÁCH</h3>
+            <div class="guide-item"><strong>▲▼ Đổi Làn 3D (W/S hoặc ↑/↓):</strong> Nhìn tia sáng hạ cánh &amp; thanh ray màu hai bên tường (<code>GẦN • GIỮA • SÂU</code>) hoặc bấm <code>🎥 / C</code> đổi góc camera 3D!</div>
+            <div class="guide-item"><strong>🌀 Corkscrew Dash (Space / Nhấn đúp):</strong> Lướt ngang xoắn ốc giữa không trung.</div>
+            <div class="guide-item"><strong>⚡ Wall-Flip &amp; 💥 Meteor Slam (E/Q):</strong> Đạp tường 2 bên bật chéo hoặc dậm xuống tạo sóng chấn động!</div>
+        </div>
+        <button id="close-guide-btn" class="btn-orange" style="margin-top: 12px;">ĐÃ HIỂU — BAY THÔI!</button>
+    </div>
+
+    <!-- In-Game Telemetry HUD -->
     <div id="ui-layer">
-        <div class="stat" id="score-display">Điểm của <span id="my-ingame-name">Bạn</span>: <span id="score">0</span></div>
+        <div id="stage-badge">STAGE 1: SKYLINE TOWERS</div>
+        <div class="stat" id="score-display">
+            <span id="my-ingame-name">Bạn</span>: <span id="score">0</span>
+            <span id="combo-display" style="display:none;">🔥 x2</span>
+        </div>
+        <div class="hud-badges-row">
+            <span id="style-badge">STYLE D</span>
+            <div id="depth-gauge">
+                <span id="depth-near">GẦN</span>
+                <span id="depth-mid" class="active">GIỮA</span>
+                <span id="depth-far">SÂU</span>
+            </div>
+        </div>
         <div class="stat opponent-stat" id="opp-score-container" style="display:none;"><span id="opp-name">Đồng đội</span>: <span id="opp-score">0</span></div>
         <div class="stat heart-stat" id="heart-display">❤️: <span id="heart-count">1</span>/4</div>
         <div class="stat rocket-stat" id="rocket-counter">🚀 Tên lửa: <span id="rocket-count">0</span>/6</div>
         <div class="stat sword-stat" id="sword-counter" style="display:none;">⚔️ Cuồng Sát: <span id="sword-status">TẮT</span></div>
         <div class="stat mic-stat" id="mic-counter">🎤: 0/3</div>
+        <div id="mic-bar-wrap"><div id="mic-bar-fill"></div></div>
     </div>
-    
+
     <div id="toast-msg">THÔNG BÁO</div>
 
     <div id="top-right-controls">
+        <div class="icon-btn" id="cam-btn" title="Đổi Góc Camera 3D (C)">🎥</div>
+        <div class="icon-btn" id="ingame-home-btn" title="Về Trang Chủ (Esc)">🏠</div>
+        <div class="icon-btn" id="mute-btn" title="Bật / Tắt Âm Thanh">🔊</div>
         <div class="icon-btn" id="gyro-btn" title="Bật Cảm Biến Nghiêng">📱</div>
     </div>
 
+    <!-- Bàn Đạp 3D & Nhào Lộn (Mobile & Desktop) -->
+    <div id="touch-pedals">
+        <div class="pedal-row">
+            <button type="button" id="depth-in-btn" class="pedal-btn pedal-depth" title="Nhảy vào sâu 3D (W / ↑)">
+                <span class="pedal-icon">▲ SÂU</span>
+                <span class="pedal-key">W / ↑</span>
+            </button>
+            <button type="button" id="depth-out-btn" class="pedal-btn pedal-depth" title="Nhảy ra gần 3D (S / ↓)">
+                <span class="pedal-icon">▼ GẦN</span>
+                <span class="pedal-key">S / ↓</span>
+            </button>
+        </div>
+        <div class="pedal-row">
+            <button type="button" id="dash-btn" class="pedal-btn pedal-ready" title="Corkscrew Dash (Space)">
+                <span class="pedal-icon">🌀 DASH</span>
+                <span class="pedal-key">SPACE</span>
+                <span class="pedal-cd-track"><span id="dash-cd-fill"></span></span>
+            </button>
+            <button type="button" id="slam-btn" class="pedal-btn pedal-stomp" title="Meteor Slam (E)">
+                <span class="pedal-icon">💥 SLAM</span>
+                <span class="pedal-key">E / Q</span>
+            </button>
+        </div>
+    </div>
+
     <div id="game-over">
-        <h1 id="go-title">VUI LÀ CHÍNH</h1>
-        <p style="font-size: 18px; font-family: 'Orbitron', sans-serif;">Thành tích lượt này: <span id="final-score">0</span></p>
-        <p style="font-size: 18px; color: #f72585; font-weight:bold; margin-bottom: 15px; text-shadow: 0 0 10px rgba(247,37,133,0.5); font-family: 'Orbitron', sans-serif;">🏆 Kỷ Lục Cá Nhân: <span id="go-highscore">0</span></p>
-        <p id="pc-encouragement" style="font-size: 14px; color: #66fcf1; text-shadow: 0 0 8px #66fcf1; margin-bottom: 20px; display: none; font-family: 'Orbitron', sans-serif;">Bạn đã làm rất tốt, chơi trên điện thoại dễ hơn nhiều!</p>
+        <h1 id="go-title">KẾT THÚC MÀN TRÌNH DIỄN</h1>
+        <p class="go-stat-line">Thành tích lượt này: <span id="final-score">0</span></p>
+        <p class="go-high-line">🏆 Kỷ Lục Cá Nhân: <span id="go-highscore">0</span></p>
+        <p id="pc-encouragement" style="display: none;">Mẹo PC: Chuột hoặc A/D để lượn, W/S đổi chiều sâu 3D, SPACE để Dash, E để Slam &amp; C đổi góc camera!</p>
         <button id="restart-btn" class="btn-orange" style="width: auto;">Cùng Chơi Lại</button>
         <button id="home-btn" class="btn-gray" style="width: auto;">Về Trang Chủ</button>
     </div>
 
     <!-- Khung nhập tên lần đầu -->
     <div id="name-prompt-modal" style="display: none;">
-        <h2>CHÀO MỪNG TỚI NEON JUMPER</h2>
-        <p>Vui lòng nhập biệt danh của bạn để bắt đầu!</p>
+        <h2>✨ NEON JUMPER 3D</h2>
+        <p>Vui lòng nhập biệt danh để bước vào sân khấu parkour 3D!</p>
         <input type="text" id="first-name-input" placeholder="NHẬP TÊN CỦA BẠN" maxlength="12">
         <button id="save-name-btn" class="btn-green">BẮT ĐẦU CHƠI</button>
     </div>
 
+    <canvas id="webglCanvas"></canvas>
     <canvas id="gameCanvas"></canvas>
 
     <!-- Nhúng Script theo đúng thứ tự phụ thuộc hệ thống -->
     <script src="js/globals.js"></script>
+    <script src="js/audio.js"></script>
     <script src="js/network.js"></script>
+    <script src="js/npcs.js"></script>
+    <script src="js/renderer3d.js"></script>
     <script src="js/render.js"></script>
     <script src="js/physics.js"></script>
     <script src="js/main.js"></script>
